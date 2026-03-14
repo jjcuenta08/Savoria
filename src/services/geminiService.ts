@@ -2,10 +2,15 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { Recipe, UserPreferences } from "../types";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+
+function getAI(): GoogleGenAI | null {
+  if (!GEMINI_API_KEY) return null;
+  return new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+}
 
 export async function generateRecipeImage(prompt: string): Promise<string> {
-  if (!GEMINI_API_KEY) {
+  const ai = getAI();
+  if (!ai) {
     console.error("GEMINI_API_KEY is missing. Please set it in your environment.");
     return `https://loremflickr.com/800/600/${encodeURIComponent(prompt.toLowerCase().replace(/recipe/g, '').trim())}/all`;
   }
@@ -43,7 +48,8 @@ export async function generateRecipeImage(prompt: string): Promise<string> {
 }
 
 export async function generateRecipes(preferences: UserPreferences): Promise<Recipe[]> {
-  if (!GEMINI_API_KEY) {
+  const ai = getAI();
+  if (!ai) {
     console.error("GEMINI_API_KEY is missing. Cannot generate recipes.");
     return [];
   }
